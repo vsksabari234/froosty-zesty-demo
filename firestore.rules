@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidMenuItemId(itemId) {
+      return itemId in [
+        'ice-cream-scoops',
+        'ice-cream-chocolate-bowl',
+        'ice-cream-mango-sundae',
+        'falooda-classic',
+        'milkshake-signature',
+        'mojito-refreshing',
+        'fresh-juice-press',
+        'golden-fries-plate',
+        'chilli-chicken',
+        'chicken-nuggets',
+        'chicken-lollipop'
+      ];
+    }
+
+    function isValidMenuReview(data) {
+      return data.keys().hasAll([
+          'menuItemId',
+          'authorUid',
+          'authorName',
+          'rating',
+          'comment',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'menuItemId',
+          'authorUid',
+          'authorName',
+          'rating',
+          'comment',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.menuItemId is string
+        && data.menuItemId.size() >= 1
+        && data.menuItemId.size() <= 64
+        && data.menuItemId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidMenuItemId(data.menuItemId)
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.authorUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 60
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() >= 1
+        && data.comment.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public non-PII menu item reviews (no email, phone, or address stored).
+    // Document ID is locked to `{authorUid}_{menuItemId}` so each verified user
+    // maintains at most one review per menu item.
+    match /menuReviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if request.query.limit != null && request.query.limit <= 200;
+
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidMenuReview(incoming())
+        && incoming().authorUid == request.auth.uid
+        && reviewId == request.auth.uid + '_' + incoming().menuItemId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidMenuReview(incoming())
+        && existing().authorUid == request.auth.uid
+        && incoming().authorUid == existing().authorUid
+        && incoming().menuItemId == existing().menuItemId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName',
+          'rating',
+          'comment',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reviewId)
+        && existing().authorUid == request.auth.uid;
+    }
+  }
+}

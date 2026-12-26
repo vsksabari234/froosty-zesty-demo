@@ -1,0 +1,6 @@
+{
+  "name": "Frosty Zesty",
+  "description": "Frosty Zesty Ice Cream & Café — SIP • SCOOP • SMILE! Explore ice cream, falooda, milkshakes, mojitos, fresh juice, golden fries, chicken specials, and celebration orders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

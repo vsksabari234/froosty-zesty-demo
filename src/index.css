@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-hand: "Caveat", "Fraunces", cursive;
+
+  --color-cream: #FAF5EE;
+  --color-linen: #F2E9DD;
+  --color-sand: #E6D8C7;
+  --color-chocolate: #2A1A14;
+  --color-espresso: #1E120D;
+  --color-cocoa: #664D43;
+  --color-strawberry-pink: #F6DCE0;
+  --color-strawberry: #C72D3D;
+  --color-strawberry-deep: #A0202D;
+  --color-mango: #F4BE37;
+  --color-mango-soft: #FDF1CC;
+  --color-mint: #2D7A5B;
+  --color-mint-soft: #E0F1E9;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF5EE;
+    color: #2A1A14;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *, *::before, *::after {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  .font-hand {
+    font-family: var(--font-hand);
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C72D3D;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fz-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes fz-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fz-marquee-left {
+  animation: fz-marquee-left 42s linear infinite;
+}
+
+.fz-marquee-right {
+  animation: fz-marquee-right 46s linear infinite;
+}
+
+.fz-marquee-container:hover .fz-marquee-left,
+.fz-marquee-container:hover .fz-marquee-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

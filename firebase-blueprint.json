@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "MenuReview": {
+      "title": "MenuReview",
+      "description": "A customer rating and short text review for a specific Frosty Zesty menu item. Contains no PII (no email, phone, or address).",
+      "type": "object",
+      "properties": {
+        "menuItemId": {
+          "type": "string",
+          "description": "ID of the menu item being reviewed.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "enum": [
+            "ice-cream-scoops",
+            "ice-cream-chocolate-bowl",
+            "ice-cream-mango-sundae",
+            "falooda-classic",
+            "milkshake-signature",
+            "mojito-refreshing",
+            "fresh-juice-press",
+            "golden-fries-plate",
+            "chilli-chicken",
+            "chicken-nuggets",
+            "chicken-lollipop"
+          ]
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in reviewer.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name chosen by the reviewer.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5.",
+          "enum": [1, 2, 3, 4, 5]
+        },
+        "comment": {
+          "type": "string",
+          "description": "Short written review of the menu item.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was last updated."
+        }
+      },
+      "required": [
+        "menuItemId",
+        "authorUid",
+        "authorName",
+        "rating",
+        "comment",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/menuReviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/MenuReview"
+      },
+      "description": "Public non-PII reviews for Frosty Zesty menu items. Document ID must match `{authorUid}_{menuItemId}` so each verified user maintains at most one review per menu item."
+    }
+  }
+}
